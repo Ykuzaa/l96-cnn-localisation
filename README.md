@@ -20,15 +20,28 @@ Références proches :
 1. Lancer un service **Jupyter avec PyTorch et GPU**, en demandant un GPU (par exemple une A6000).
 2. Ouvrir un terminal dans Jupyter, puis lancer :
    ```bash
-   git clone <url de ce dépôt>
-   cd <nom du dépôt>
+   git clone https://github.com/Ykuzaa/l96-cnn-localisation.git
+   cd l96-cnn-localisation
    pip install -r requirements.txt
+   python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
    ```
+   La dernière commande doit afficher `True`. Sinon, voir la section suivante.
 3. Ouvrir `L96_CNN.ipynb`, puis lancer *Run All*.
    - Pour un essai rapide, mettez `RAPIDE = True` dans la 3e cellule : quelques minutes, même sur CPU.
    - Les poids du réseau et les résultats (JSON) sont écrits dans `resultats/`.
 
+## Si le GPU n'est pas détecté (`cuda.is_available()` vaut `False`)
+
+En général, torch a été compilé pour une version de CUDA plus récente que le pilote de la machine. Dans ce cas, le notebook affiche *« The NVIDIA driver on your system is too old »*.
+
+1. Lancer `nvidia-smi` et lire la « CUDA Version » en haut à droite (par exemple 12.6).
+2. Réinstaller torch pour cette version, puis redémarrer le kernel :
+   ```bash
+   pip install --force-reinstall torch --index-url https://download.pytorch.org/whl/cu126
+   ```
+   (`cu126` pour CUDA 12.6, `cu124` pour 12.4, `cu121` pour 12.1.)
+
 ## Fichiers
 
 - `L96_CNN.ipynb` : tout le pipeline (modèle, données, réseau, entraînement, évaluations), commenté en français.
-- `requirements.txt` : dépendances. `torch` est en général déjà présent dans l'image PyTorch-GPU.
+- `requirements.txt` : dépendances, sans torch, qui doit correspondre au pilote CUDA de la machine (voir plus haut).
