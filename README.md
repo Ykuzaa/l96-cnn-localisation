@@ -2,12 +2,12 @@
 
 En assimilation de données par EnKF, la covariance de prévision $P_e$ est estimée avec peu de membres. Elle est donc très bruitée. La méthode classique pour la corriger est la **localisation** par la fonction de Gaspari-Cohn.
 
-Ce dépôt teste si un réseau de neurones (un U-Net à blocs ConvNeXt) peut la remplacer :
+Ce dépôt teste si un réseau de neurones peut la remplacer. Le réseau est un petit CNN (environ 19 000 paramètres) qui apprend seulement les **poids de localisation** ρ entre 0 et 1. La covariance utilisée est ρ∘P_e, comme avec Gaspari-Cohn. Un premier essai avec un ConvNeXt-UNet de 3.2 M paramètres et une sortie libre sur-apprenait.
 
 1. **Données** : on fait tourner un EnKF à 1000 membres sur Lorenz96 (40 variables, F = 8, tout observé, R = I).
    - Cible : la covariance des 1000 membres.
    - Entrée : la covariance de 20 membres tirés parmi eux.
-2. **Entraînement** du réseau à retrouver la cible à partir de l'entrée.
+2. **Entraînement** du réseau pour que ρ∘P_e soit proche de la cible. Il y a de nouvelles données à chaque époque, et on garde le meilleur modèle en validation.
 3. **Évaluation sur les matrices** : comparaison de l'erreur sur P avec Gaspari-Cohn.
 4. **Évaluation dans le filtre** : on fait tourner un EnKF à 20 membres et on compare sa RMSE d'analyse avec P brute, Gaspari-Cohn ou le réseau. L'inflation est réglée pour chaque méthode, et L_e aussi pour Gaspari-Cohn.
 
